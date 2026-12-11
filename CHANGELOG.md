@@ -17,7 +17,9 @@ All notable changes to this repository are listed here. Versions follow
   them to report which AWS security services are on and the account level S3
   and EBS defaults. Terraform `enable_security_checks` and CloudFormation
   `EnableSecurityChecks` default to on, so existing installs receive the
-  statement when they upgrade; set them to `false` to leave it out. In
+  statement when they upgrade. To opt out, set Terraform
+  `enable_security_checks = false`; CloudFormation and StackSet users must set
+  `EnableSecurityChecks` to `false` before updating the stack. In
   Terraform it is its own policy document, `security`.
 
 ## v0.0.7 (2026-11-16)

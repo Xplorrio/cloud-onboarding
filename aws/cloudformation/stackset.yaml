@@ -314,7 +314,7 @@ Resources:
               Grant read only calls Xplorr uses to report which AWS security services
               are on (Security Hub, GuardDuty, Inspector, IAM Access Analyzer,
               CloudTrail), account level S3 and EBS defaults, and the IAM credential
-              report. Metadata only.
+              report. Returns security findings and configuration status, no customer data.
           ExportBucketName:
             Type: String
             Default: ""

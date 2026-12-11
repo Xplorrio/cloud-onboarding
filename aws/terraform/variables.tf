@@ -128,7 +128,7 @@ variable "enable_audit_log" {
 }
 
 variable "enable_security_checks" {
-  description = "Grant read only calls Xplorr uses to report which AWS security services are on (Security Hub, GuardDuty, Inspector, IAM Access Analyzer, CloudTrail), the account level S3 public access block and EBS default encryption, and the IAM credential report. Metadata only. Set to false to leave them out."
+  description = "Grant read only calls Xplorr uses to report which AWS security services are on (Security Hub, GuardDuty, Inspector, IAM Access Analyzer, CloudTrail), the account level S3 public access block and EBS default encryption, and the IAM credential report. Returns security findings and configuration status, no customer data. Set to false to leave them out."
   type        = bool
   default     = true
 }

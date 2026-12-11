@@ -173,6 +173,11 @@ run "security_checks_default_and_off" {
     condition     = contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "guardduty:ListDetectors")
     error_message = "Security checks must be on by default."
   }
+
+  assert {
+    condition     = contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "ce:GetCostAndUsage")
+    error_message = "The cost policy must survive the merge."
+  }
 }
 
 run "security_checks_disabled" {
@@ -185,6 +190,11 @@ run "security_checks_disabled" {
   assert {
     condition     = !contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "guardduty:ListDetectors")
     error_message = "enable_security_checks = false must drop the security statement."
+  }
+
+  assert {
+    condition     = contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "ce:GetCostAndUsage")
+    error_message = "The cost policy must survive the merge."
   }
 }
 
