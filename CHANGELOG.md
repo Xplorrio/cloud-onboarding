@@ -3,6 +3,23 @@
 All notable changes to this repository are listed here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.0.8 (2026-12-11)
+
+### AWS
+
+- New `SecurityChecks` statement with twelve Read or List actions:
+  `securityhub:DescribeHub`, `securityhub:GetFindings`,
+  `guardduty:ListDetectors`, `guardduty:GetDetector`,
+  `inspector2:BatchGetAccountStatus`, `access-analyzer:ListAnalyzers`,
+  `cloudtrail:DescribeTrails`, `cloudtrail:GetTrailStatus`,
+  `s3:GetAccountPublicAccessBlock`, `ec2:GetEbsEncryptionByDefault`,
+  `iam:GenerateCredentialReport` and `iam:GetCredentialReport`. Xplorr uses
+  them to report which AWS security services are on and the account level S3
+  and EBS defaults. Terraform `enable_security_checks` and CloudFormation
+  `EnableSecurityChecks` default to on, so existing installs receive the
+  statement when they upgrade; set them to `false` to leave it out. In
+  Terraform it is its own policy document, `security`.
+
 ## v0.0.7 (2026-11-16)
 
 ### AWS

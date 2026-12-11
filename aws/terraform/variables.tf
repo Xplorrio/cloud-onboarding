@@ -127,6 +127,12 @@ variable "enable_audit_log" {
   default     = true
 }
 
+variable "enable_security_checks" {
+  description = "Grant read only calls Xplorr uses to report which AWS security services are on (Security Hub, GuardDuty, Inspector, IAM Access Analyzer, CloudTrail), the account level S3 public access block and EBS default encryption, and the IAM credential report. Metadata only. Set to false to leave them out."
+  type        = bool
+  default     = true
+}
+
 variable "export_bucket_arns" {
   description = "Optional. ARNs of S3 buckets that hold a FOCUS billing export or the carbon footprint export, for example arn:aws:s3:::example-focus-exports. Grants s3:ListBucket and s3:GetObject on them."
   type        = list(string)
