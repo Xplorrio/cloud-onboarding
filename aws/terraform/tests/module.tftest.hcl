@@ -166,6 +166,38 @@ run "audit_log_and_exports" {
   }
 }
 
+run "security_checks_default_and_off" {
+  command = plan
+
+  assert {
+    condition     = contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "guardduty:ListDetectors")
+    error_message = "Security checks must be on by default."
+  }
+
+  assert {
+    condition     = contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "ce:GetCostAndUsage")
+    error_message = "The cost policy must survive the merge."
+  }
+}
+
+run "security_checks_disabled" {
+  command = plan
+
+  variables {
+    enable_security_checks = false
+  }
+
+  assert {
+    condition     = !contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "guardduty:ListDetectors")
+    error_message = "enable_security_checks = false must drop the security statement."
+  }
+
+  assert {
+    condition     = contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "ce:GetCostAndUsage")
+    error_message = "The cost policy must survive the merge."
+  }
+}
+
 run "uppercase_role_name_rejected" {
   command = plan
 

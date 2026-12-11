@@ -176,6 +176,38 @@ data "aws_iam_policy_document" "read" {
   }
 }
 
+# Read only security checks, kept apart from the cost policy so it can be
+# switched off with enable_security_checks. Every action is Read or List.
+data "aws_iam_policy_document" "security" {
+  statement {
+    sid    = "SecurityChecks"
+    effect = "Allow"
+    actions = [
+      "securityhub:DescribeHub",
+      "securityhub:GetFindings",
+      "guardduty:ListDetectors",
+      "guardduty:GetDetector",
+      "inspector2:BatchGetAccountStatus",
+      "access-analyzer:ListAnalyzers",
+      "cloudtrail:DescribeTrails",
+      "cloudtrail:GetTrailStatus",
+      "s3:GetAccountPublicAccessBlock",
+      "ec2:GetEbsEncryptionByDefault",
+      "iam:GenerateCredentialReport",
+      "iam:GetCredentialReport",
+    ]
+    resources = ["*"]
+  }
+}
+
+# What the role gets: the cost policy, plus the security checks when enabled.
+data "aws_iam_policy_document" "role" {
+  source_policy_documents = concat(
+    [data.aws_iam_policy_document.read.json],
+    var.enable_security_checks ? [data.aws_iam_policy_document.security.json] : [],
+  )
+}
+
 # Who may assume the role.
 data "aws_iam_policy_document" "trust" {
   statement {

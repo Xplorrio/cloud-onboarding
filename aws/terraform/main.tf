@@ -58,7 +58,7 @@ module "iam_role" {
   description          = "Read-only access for Xplorr cloud cost management"
   assume_role_policy   = data.aws_iam_policy_document.trust.json
   policy_enabled       = true
-  policy               = data.aws_iam_policy_document.read.json
+  policy               = data.aws_iam_policy_document.role.json
   managed_policy_arns  = local.managed_policy_arns
   max_session_duration = var.max_session_duration
   permissions_boundary = var.permissions_boundary_arn

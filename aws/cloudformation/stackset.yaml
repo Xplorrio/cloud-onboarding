@@ -71,6 +71,13 @@ Parameters:
       - "true"
       - "false"
     Description: Grant cloudtrail:LookupEvents for anomaly root cause analysis.
+  EnableSecurityChecks:
+    Type: String
+    Default: "true"
+    AllowedValues:
+      - "true"
+      - "false"
+    Description: Grant read only security checks (Security Hub, GuardDuty, Inspector, Access Analyzer, CloudTrail, account defaults, IAM credential report).
   OrganizationalUnitIds:
     Type: CommaDelimitedList
     Description: >-
@@ -133,6 +140,8 @@ Resources:
           ParameterValue: !Ref AttachReadOnlyAccess
         - ParameterKey: EnableAuditLog
           ParameterValue: !Ref EnableAuditLog
+        - ParameterKey: EnableSecurityChecks
+          ParameterValue: !Ref EnableSecurityChecks
         - ParameterKey: ExportBucketName
           ParameterValue: ""
         - ParameterKey: ExportKmsKeyArn
@@ -166,6 +175,7 @@ Resources:
                   - Region
                   - AttachReadOnlyAccess
                   - EnableAuditLog
+                  - EnableSecurityChecks
                   - ExportBucketName
                   - ExportKmsKeyArn
             ParameterLabels:
@@ -193,6 +203,8 @@ Resources:
                 default: Also attach ReadOnlyAccess
               EnableAuditLog:
                 default: Allow CloudTrail LookupEvents
+              EnableSecurityChecks:
+                default: Allow read only security checks
               ExportBucketName:
                 default: FOCUS or carbon export bucket
               ExportKmsKeyArn:
@@ -292,6 +304,17 @@ Resources:
               - "true"
               - "false"
             Description: Grant cloudtrail:LookupEvents for anomaly root cause analysis.
+          EnableSecurityChecks:
+            Type: String
+            Default: "true"
+            AllowedValues:
+              - "true"
+              - "false"
+            Description: >-
+              Grant read only calls Xplorr uses to report which AWS security services
+              are on (Security Hub, GuardDuty, Inspector, IAM Access Analyzer,
+              CloudTrail), account level S3 and EBS defaults, and the IAM credential
+              report. Returns security findings and configuration status, no customer data.
           ExportBucketName:
             Type: String
             Default: ""
@@ -336,6 +359,7 @@ Resources:
             - !Not [!Equals [!Ref AssumableOrganizationId, ""]]
           AttachReadOnly: !Equals [!Ref AttachReadOnlyAccess, "true"]
           AuditLog: !Equals [!Ref EnableAuditLog, "true"]
+          SecurityChecks: !Equals [!Ref EnableSecurityChecks, "true"]
           HasExportBucket: !Not [!Equals [!Ref ExportBucketName, ""]]
           HasExportKmsKey: !Not [!Equals [!Ref ExportKmsKeyArn, ""]]
 
@@ -507,6 +531,25 @@ Resources:
                         - Sid: AuditLog
                           Effect: Allow
                           Action: cloudtrail:LookupEvents
+                          Resource: "*"
+                        - !Ref AWS::NoValue
+                      - !If
+                        - SecurityChecks
+                        - Sid: SecurityChecks
+                          Effect: Allow
+                          Action:
+                            - securityhub:DescribeHub
+                            - securityhub:GetFindings
+                            - guardduty:ListDetectors
+                            - guardduty:GetDetector
+                            - inspector2:BatchGetAccountStatus
+                            - access-analyzer:ListAnalyzers
+                            - cloudtrail:DescribeTrails
+                            - cloudtrail:GetTrailStatus
+                            - s3:GetAccountPublicAccessBlock
+                            - ec2:GetEbsEncryptionByDefault
+                            - iam:GenerateCredentialReport
+                            - iam:GetCredentialReport
                           Resource: "*"
                         - !Ref AWS::NoValue
                       - !If

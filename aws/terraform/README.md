@@ -193,6 +193,7 @@ makes (source: `services/cloud-sync-service/src` in the Xplorr app).
 | Recommendations | `cost-optimization-hub:ListRecommendations`, `logs:DescribeLogGroups`, `s3:GetLifecycleConfiguration` | Recommendations beyond idle EC2 and unattached EBS: AWS Cost Optimization Hub advice (rightsizing, idle resources and Graviton for EC2, EBS, Lambda, ECS, RDS and more), CloudWatch log groups with no retention, and large S3 buckets without a lifecycle rule. Cost Optimization Hub returns nothing until it is turned on in the management account, which `enable_cost_optimization_hub` does |
 | Pricing | `pricing:GetProducts` | On-demand rates for sizing recommendations |
 | AuditLog (`enable_audit_log`) | `cloudtrail:LookupEvents` | Called on each sync to record whether audit log access works; will be used for anomaly root cause analysis |
+| SecurityChecks (`enable_security_checks`) | `securityhub:DescribeHub`, `securityhub:GetFindings`, `guardduty:ListDetectors`, `guardduty:GetDetector`, `inspector2:BatchGetAccountStatus`, `access-analyzer:ListAnalyzers`, `cloudtrail:DescribeTrails`, `cloudtrail:GetTrailStatus`, `s3:GetAccountPublicAccessBlock`, `ec2:GetEbsEncryptionByDefault`, `iam:GenerateCredentialReport`, `iam:GetCredentialReport` | Read only security checks: which AWS security services are on, account level S3 public access block and EBS default encryption, and the IAM credential report. All are Read or List actions and return security findings and configuration status, no customer data. Kept in its own policy document |
 | Export buckets (`export_bucket_arns`) | `s3:ListBucket`, `s3:GetObject` | Optional FOCUS or carbon footprint exports in S3 |
 | Export keys (`export_kms_key_arns`) | `kms:Decrypt` | Only when those buckets use SSE-KMS; not needed for the default SSE-S3 encryption |
 
@@ -234,6 +235,7 @@ resource for it, so with CloudFormation turn it on in the console
 | `region` | `us-east-1` | The Region field in Xplorr |
 | `attach_readonly_access` | `false` | Also attach `ReadOnlyAccess` (much wider; see above) |
 | `enable_audit_log` | `true` | Grant `cloudtrail:LookupEvents` |
+| `enable_security_checks` | `true` | Grant the read only security checks (see SecurityChecks above) |
 | `export_bucket_arns` | `[]` | S3 buckets with FOCUS or carbon exports |
 | `export_kms_key_arns` | `[]` | KMS keys of SSE-KMS encrypted export buckets (grants `kms:Decrypt`) |
 | `enable_cost_optimization_hub` | `false` | Turn on AWS Cost Optimization Hub in this account (management or standalone). Changes an account setting, so opt in. Free. Destroying it turns the hub off |
