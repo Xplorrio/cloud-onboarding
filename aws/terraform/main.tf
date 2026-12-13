@@ -11,7 +11,10 @@ locals {
     var.trusted_principal_arns,
   ) : ["arn:${data.aws_partition.current.partition}:iam::${var.xplorr_account_id}:root"]
 
-  managed_policy_arns = var.attach_readonly_access ? ["arn:${data.aws_partition.current.partition}:iam::aws:policy/ReadOnlyAccess"] : []
+  managed_policy_arns = concat(
+    var.attach_readonly_access ? ["arn:${data.aws_partition.current.partition}:iam::aws:policy/ReadOnlyAccess"] : [],
+    var.enable_security_checks ? ["arn:${data.aws_partition.current.partition}:iam::aws:policy/SecurityAudit"] : [],
+  )
 
   repository = "https://github.com/Xplorrio/cloud-onboarding"
 }

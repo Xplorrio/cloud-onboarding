@@ -3,6 +3,22 @@
 All notable changes to this repository are listed here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## v0.0.9 (2026-12-12)
+
+### AWS
+
+- When `enable_security_checks` (Terraform) or `EnableSecurityChecks`
+  (CloudFormation and StackSet) is on, the role also gets the AWS managed
+  `SecurityAudit` policy (metadata reads only), which the open source Prowler
+  scanner needs. It is independent of `attach_readonly_access`. The setting
+  defaults to on, so existing installs receive the policy on upgrade; set it to
+  `false` to opt out.
+- The `SecurityChecks` statement gains five Read or List actions:
+  `wafv2:ListWebACLs`, `wafv2:GetWebACL`, `wafv2:ListResourcesForWebACL`,
+  `wafv2:GetLoggingConfiguration` and
+  `bedrock:GetModelInvocationLoggingConfiguration`.
+- The required permissions are unchanged.
+
 ## v0.0.8 (2026-12-11)
 
 ### AWS

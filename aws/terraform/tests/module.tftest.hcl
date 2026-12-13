@@ -55,7 +55,7 @@ run "customer_principal_default" {
   }
 
   assert {
-    condition     = length(local.managed_policy_arns) == 0
+    condition     = !contains(local.managed_policy_arns, "arn:aws:iam::aws:policy/ReadOnlyAccess")
     error_message = "ReadOnlyAccess must be opt-in."
   }
 
@@ -142,7 +142,7 @@ run "readonly_access_opt_in" {
   }
 
   assert {
-    condition     = length(local.managed_policy_arns) == 1 && contains(local.managed_policy_arns, "arn:aws:iam::aws:policy/ReadOnlyAccess")
+    condition     = contains(local.managed_policy_arns, "arn:aws:iam::aws:policy/ReadOnlyAccess")
     error_message = "attach_readonly_access must attach ReadOnlyAccess."
   }
 }
@@ -195,6 +195,49 @@ run "security_checks_disabled" {
   assert {
     condition     = contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "ce:GetCostAndUsage")
     error_message = "The cost policy must survive the merge."
+  }
+}
+
+run "security_audit_policy_follows_security_checks" {
+  command = plan
+
+  assert {
+    condition     = contains(local.managed_policy_arns, "arn:aws:iam::aws:policy/SecurityAudit")
+    error_message = "SecurityAudit must be attached when enable_security_checks is true."
+  }
+
+  assert {
+    condition     = alltrue([for a in ["wafv2:ListWebACLs", "wafv2:GetWebACL", "wafv2:ListResourcesForWebACL", "wafv2:GetLoggingConfiguration", "bedrock:GetModelInvocationLoggingConfiguration"] : contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), a)])
+    error_message = "The security statement must include the WAF and Bedrock logging actions."
+  }
+
+  assert {
+    condition     = !contains(local.managed_policy_arns, "arn:aws:iam::aws:policy/ReadOnlyAccess")
+    error_message = "SecurityAudit must not pull in ReadOnlyAccess."
+  }
+}
+
+run "security_audit_not_attached_when_disabled" {
+  command = plan
+
+  variables {
+    enable_security_checks = false
+    attach_readonly_access = true
+  }
+
+  assert {
+    condition     = !contains(local.managed_policy_arns, "arn:aws:iam::aws:policy/SecurityAudit")
+    error_message = "SecurityAudit must not be attached when enable_security_checks is false."
+  }
+
+  assert {
+    condition     = contains(local.managed_policy_arns, "arn:aws:iam::aws:policy/ReadOnlyAccess")
+    error_message = "ReadOnlyAccess must stay independent of enable_security_checks."
+  }
+
+  assert {
+    condition     = !contains(flatten([for s in jsondecode(data.aws_iam_policy_document.role.json).Statement : s.Action]), "wafv2:GetWebACL")
+    error_message = "The WAF actions must be dropped when enable_security_checks is false."
   }
 }
 

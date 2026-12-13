@@ -164,7 +164,9 @@ Parameters:
       Grant read only calls Xplorr uses to report which AWS security services
       are on (Security Hub, GuardDuty, Inspector, IAM Access Analyzer,
       CloudTrail), account level S3 and EBS defaults, and the IAM credential
-      report. Returns security findings and configuration status, no customer data.
+      report, WAF and Bedrock logging settings, and attaches the AWS managed
+      SecurityAudit policy (metadata reads only). Returns security findings and
+      configuration status, no customer data.
   ExportBucketName:
     Type: String
     Default: ""
@@ -290,10 +292,15 @@ Resources:
                   sts:ExternalId: !Ref IamExternalId
                 ArnLike:
                   aws:PrincipalArn: !Sub arn:${AWS::Partition}:iam::${XplorrAccountId}:role/xplorr-*
-      ManagedPolicyArns: !If
-        - AttachReadOnly
-        - - !Sub arn:${AWS::Partition}:iam::aws:policy/ReadOnlyAccess
-        - !Ref AWS::NoValue
+      ManagedPolicyArns:
+        - !If
+          - AttachReadOnly
+          - !Sub arn:${AWS::Partition}:iam::aws:policy/ReadOnlyAccess
+          - !Ref AWS::NoValue
+        - !If
+          - SecurityChecks
+          - !Sub arn:${AWS::Partition}:iam::aws:policy/SecurityAudit
+          - !Ref AWS::NoValue
       Policies:
         - PolicyName: xplorr-read
           PolicyDocument:
@@ -400,6 +407,11 @@ Resources:
                     - ec2:GetEbsEncryptionByDefault
                     - iam:GenerateCredentialReport
                     - iam:GetCredentialReport
+                    - wafv2:ListWebACLs
+                    - wafv2:GetWebACL
+                    - wafv2:ListResourcesForWebACL
+                    - wafv2:GetLoggingConfiguration
+                    - bedrock:GetModelInvocationLoggingConfiguration
                   Resource: "*"
                 - !Ref AWS::NoValue
               - !If
