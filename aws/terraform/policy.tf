@@ -195,6 +195,11 @@ data "aws_iam_policy_document" "security" {
       "ec2:GetEbsEncryptionByDefault",
       "iam:GenerateCredentialReport",
       "iam:GetCredentialReport",
+      "wafv2:ListWebACLs",
+      "wafv2:GetWebACL",
+      "wafv2:ListResourcesForWebACL",
+      "wafv2:GetLoggingConfiguration",
+      "bedrock:GetModelInvocationLoggingConfiguration",
     ]
     resources = ["*"]
   }
